@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:yousandi.cn,2023:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c2c27bc0d03b3f4f89a50ec06ffdd93, type: 3}
+  m_Name: Thunder
+  m_EditorClassIdentifier: 
+  itemType: 0
+  itemName: Thunder
+  itemIcon: {fileID: 397739693, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
+  itemId: bf599a9ce4b02bf488d7295a4df70754
+  itemCooldown: 0
+  itemEffects:
+  - {fileID: 11400000, guid: a79fed1a2282a9e45918eb08abf25c37, type: 2}
+  damage: 30
+  critChance: 10
+  critPower: 200
+  fireDamage: 0
+  iceDamage: 0
+  lightningDamage: 20

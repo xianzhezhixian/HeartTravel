@@ -1,0 +1,187 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class WeaponGachaManger : MonoBehaviour,ISaveManager
+{
+    public static WeaponGachaManger instance;
+
+    [Header("抽取设置")]
+    public int gachaCost = 50;
+
+    [Header("武器池")]
+    public List<ItemData_Weapon> unlockedWeapons = new List<ItemData_Weapon>();
+
+    [Header("BOSS解锁武器")]
+    public List<BossWeaponMapping> bossUnlocks = new List<BossWeaponMapping>();
+
+    [Header("任务道具解锁武器")]
+    public List<QuestItemWeaponMapping> questItemUnlocks = new List<QuestItemWeaponMapping>();
+
+    // 武器解锁事件
+    public System.Action onWeaponUnlocked;
+
+    private bool isGachaing = false;
+
+    private void Awake()
+    {
+        if (instance == null)
+            instance = this;
+        else
+            Destroy(gameObject);
+    }
+
+    //BOSS 死亡时调用（解锁武器）
+    public void UnlockWeaponByBoss(string bossId)
+    {
+        foreach (var mapping in bossUnlocks)
+        {
+            if (mapping.bossId == bossId)
+            {
+                if (!unlockedWeapons.Contains(mapping.weapon))
+                {
+                    unlockedWeapons.Add(mapping.weapon);
+                    Debug.Log($"BOSS {bossId} 解锁武器：{mapping.weapon.itemName}");
+                    onWeaponUnlocked?.Invoke();
+                }
+                break;
+            }
+        }
+    }
+
+    // 检查任务道具解锁武器
+    public void CheckQuestItemUnlocks()
+    {
+        if (Inventory.instance == null)
+            return;
+
+        List<InventoryItem> stash = Inventory.instance.GetStashList();
+
+        foreach (var mapping in questItemUnlocks)
+        {
+            // 检查是否已解锁
+            if (unlockedWeapons.Contains(mapping.weapon))
+                continue;
+
+            // 查找任务道具
+            InventoryItem questItem = stash.Find(item => item.data == mapping.requiredItem);
+
+            if (questItem != null && questItem.stackSize >= mapping.requiredAmount)
+            {
+                // 解锁武器
+                unlockedWeapons.Add(mapping.weapon);
+
+                // 从 stash 中扣除任务道具
+                for (int i = 0; i < mapping.requiredAmount; i++)
+                {
+                    Inventory.instance.RemoveItem(mapping.requiredItem);
+                }
+
+                Debug.Log($"任务道具解锁武器：{mapping.weapon.itemName}");
+
+                onWeaponUnlocked?.Invoke();
+            }
+        }
+    }
+
+    public ItemData_Weapon GachaWeapon()
+    {
+        if (isGachaing)
+            return null;
+
+        if (unlockedWeapons.Count == 0)
+        {
+            Debug.Log("没有可用的武器！");
+            return null;
+        }
+
+        if (!EnergyManager.instance.ConsumeEnergy(gachaCost))
+        {
+            Debug.Log("能量不足！");
+            return null;
+        }
+
+        isGachaing = true;
+
+        int randomIndex = Random.Range(0, unlockedWeapons.Count);
+        ItemData_Weapon selectedWeapon = unlockedWeapons[randomIndex];
+
+        Debug.Log("抽到武器：" + selectedWeapon.itemName);
+        PlayerManager.instance.player
+            .GetComponent<PlayerStats>()
+            .EquipWeaponWithTimer(selectedWeapon);
+
+        StartCoroutine(ResetFlag());
+        return selectedWeapon;
+    }
+    private IEnumerator ResetFlag()
+    {
+        yield return new WaitForSeconds(0.3f);
+        isGachaing = false;
+    }
+
+    public void LoadData(GameData _data)
+    {
+        unlockedWeapons.Clear();
+
+        // 从数据库加载武器
+        foreach (string weaponId in _data.unlockedWeaponIds)
+        {
+            ItemData_Weapon weapon = FindWeaponById(weaponId);
+            if (weapon != null)
+            {
+                unlockedWeapons.Add(weapon);
+            }
+        }
+
+        // 触发事件更新 UI
+        onWeaponUnlocked?.Invoke();
+    }
+
+    public void SaveData(ref GameData _data)
+    {
+        _data.unlockedWeaponIds.Clear();
+
+        foreach (ItemData_Weapon weapon in unlockedWeapons)
+        {
+            if (weapon != null)
+            {
+                _data.unlockedWeaponIds.Add(weapon.itemId);
+            }
+        }
+    }
+
+    // 根据 ID 查找武器
+    private ItemData_Weapon FindWeaponById(string weaponId)
+    {
+        // 这里需要从武器数据库中查找
+        // 假设武器数据都在 Resources 文件夹下
+        ItemData_Weapon[] allWeapons = Resources.LoadAll<ItemData_Weapon>("Weapons");
+        foreach (ItemData_Weapon weapon in allWeapons)
+        {
+            if (weapon.itemId == weaponId)
+            {
+                return weapon;
+            }
+        }
+        return null;
+    }
+
+    //  BOSS 与武器映射
+    [System.Serializable]
+    public class BossWeaponMapping
+    {
+        public string bossId;
+        public ItemData_Weapon weapon;
+    }
+
+    // 任务道具与武器映射
+    [System.Serializable]
+    public class QuestItemWeaponMapping
+    {
+        public ItemData requiredItem;
+        public int requiredAmount = 7;
+        public ItemData_Weapon weapon;
+    }
+
+}
