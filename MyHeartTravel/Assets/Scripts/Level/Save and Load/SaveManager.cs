@@ -12,7 +12,7 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private string fileName;
     [SerializeField] private bool encryptData;
 
-    private GameData gameData;
+    public GameData gameData { get; private set; }
     private List<ISaveManager> saveManagers;
     private FileDataHandler dataHandler;
 
@@ -65,7 +65,7 @@ public class SaveManager : MonoBehaviour
     {
         foreach(ISaveManager saveManager in saveManagers)
         {
-            saveManager.SaveData(ref gameData);
+            saveManager.SaveData(gameData);
         }
 
         dataHandler.Save(gameData);;

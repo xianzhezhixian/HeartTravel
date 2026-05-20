@@ -34,8 +34,6 @@ public class UI_InGame : MonoBehaviour
 
     void Start()
     {
-        if(playerStats != null)
-            playerStats.onHealthChanged += UpdateHealthUI;
 
        skills = SkillManager.instance;
         // 初始化隐藏提示
@@ -169,11 +167,6 @@ public class UI_InGame : MonoBehaviour
         }
     }
 
-    private void UpdateHealthUI()
-    {
-        slider.maxValue = playerStats.GetMaxHealthValue();
-        slider.value = playerStats.currentHealth;
-    }
     //设置图片填充效果，来达到技能显示冷却时间的目的
     private void SetCooldownOf(Image _image)
     {

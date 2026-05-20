@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour,ISaveManager
     private Transform player;
 
     [SerializeField] private Checkpoint[] checkpoints;
+    [SerializeField] private Lever[] levers;
     [SerializeField] private string closestCheckpointId;
 
     [Header("Ê§È¥µÄ»ê")]
@@ -27,7 +28,7 @@ public class GameManager : MonoBehaviour,ISaveManager
         else
             instance = this;
         checkpoints = FindObjectsByType<Checkpoint>(FindObjectsSortMode.None);
-
+        levers = FindObjectsByType<Lever>(FindObjectsSortMode.None);
     }
     private void Start()
     {
@@ -77,6 +78,18 @@ public class GameManager : MonoBehaviour,ISaveManager
 
         lostCurrencyAmount = 0;
     }
+    private void LoadLevers(GameData _data)
+    {
+        foreach (Lever lever in levers)
+        {
+            if (string.IsNullOrEmpty(lever.GetLeverID())) continue;
+
+            if (_data.leverStates.TryGetValue(lever.GetLeverID(), out bool savedState))
+            {
+                lever.SetLeverState(savedState);
+            }
+        }
+    }
 
     private IEnumerator LoadWithDelay(GameData _data)
     {
@@ -84,10 +97,11 @@ public class GameManager : MonoBehaviour,ISaveManager
         LoadCheckpoints(_data);
         LoadClosestCheckpoint(_data);
         LoadLostCurrency(_data);
+        LoadLevers(_data);
     }
 
 
-    public void SaveData(ref GameData _data)
+    public void SaveData(GameData _data)
     {
         _data.lostCurrencyAmount = lostCurrencyAmount;
         _data.lostCurrencyX = player.position.x;
@@ -100,6 +114,15 @@ public class GameManager : MonoBehaviour,ISaveManager
         foreach(Checkpoint checkpoint in checkpoints)
         {
             _data.checkpoints.Add(checkpoint.id, checkpoint.activationStatus);
+        }
+
+        _data.leverStates.Clear();
+        foreach (Lever lever in levers)
+        {
+            if (!string.IsNullOrEmpty(lever.GetLeverID()))
+            {
+                _data.leverStates.Add(lever.GetLeverID(), lever.GetLeverState());
+            }
         }
     }
     private void LoadClosestCheckpoint(GameData _data)

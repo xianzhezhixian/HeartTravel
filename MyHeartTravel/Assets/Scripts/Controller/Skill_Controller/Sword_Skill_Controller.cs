@@ -16,17 +16,17 @@ public class Sword_Skill_Controller : MonoBehaviour
     private float freezeTimeDuration;
     private float returnSpeed = 12;
 
-    [Header("�̴���Ϣ")]
+    [Header("攻击信息")]
     [SerializeField] private float pierceAmount;
 
-    [Header("������Ϣ")]
+    [Header("弹跳信息")]
     private float bounceSpeed;
     private bool isBouncing;
     private int bounceAmount;
     private List<Transform> enemyTarget;
     private int targetIndex;
 
-    [Header("��ת��Ϣ")]
+    [Header("旋转信息")]
     private float maxTravelDistance;
     private float spinDuration;
     private float spinTimer;

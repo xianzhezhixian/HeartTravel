@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60cba469d41725e4e8fc59bf1b62fa5f, type: 3}
+  m_Name: BluePetal
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemType: 1
+  itemName: BluePetal
+  itemIcon: {fileID: -7209431980491301340, guid: e80622f72fb4c4a40ad4a49a17023a42, type: 3}
+  itemId: 4fcbb6df2a741ff4bac02d0c3be94883
+  introduceDescription: "\u795E\u5947\u7684\u82B1\u5176\u4E2D\u4E00\u7247\u82B1\u74E3"

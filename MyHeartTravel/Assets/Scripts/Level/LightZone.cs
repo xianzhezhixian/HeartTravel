@@ -5,44 +5,44 @@ using UnityEngine;
 
 public class LightZone : MonoBehaviour
 {
-    [Header("灯光控制")]
-    [SerializeField] private Light2D globalLight;
-    [SerializeField] private Light2D[] pointLights;
-    [SerializeField] private float fadeInSpeed = 1f;
-
     [Header("雾效遮罩")]
     [SerializeField] private GameObject fogOfWar;
 
+    [Header("内部灯光数组 (如果没有自动找到，请在这里手动赋值)")]
+    [SerializeField] private Light2D[] pointLights; // 保留这个变量，以防万一
+
     private bool isActivated = false;
+    private float fadeInSpeed = 1f; // 可以在面板上调整速度
 
     void Start()
     {
-        // 初始关闭所有灯光
+        // 【关键修改】如果数组是空的，就自动把“我(Torch)下面的所有 Light2D”找出来
+        if (pointLights == null || pointLights.Length == 0)
+        {
+            pointLights = GetComponentsInChildren<Light2D>();
+        }
+
+        // 初始状态设置
         SetLightsIntensity(0f);
 
         if (fogOfWar != null)
             fogOfWar.SetActive(true);
     }
 
-    // 激活灯光
     public void Activate()
     {
         if (isActivated) return;
         isActivated = true;
-
         StartCoroutine(FadeInLights());
     }
 
-    // 关闭灯光
     public void Deactivate()
     {
         if (!isActivated) return;
         isActivated = false;
-
         StartCoroutine(FadeOutLights());
     }
 
-    // 渐亮效果
     private IEnumerator FadeInLights()
     {
         float t = 0f;
@@ -61,7 +61,6 @@ public class LightZone : MonoBehaviour
             fogOfWar.SetActive(false);
     }
 
-    // 渐暗效果
     private IEnumerator FadeOutLights()
     {
         float t = 0f;
@@ -80,11 +79,10 @@ public class LightZone : MonoBehaviour
             fogOfWar.SetActive(true);
     }
 
-    // 设置灯光强度
     private void SetLightsIntensity(float intensity)
     {
-        if (globalLight != null)
-            globalLight.intensity = intensity;
+        // 【关键修改】如果没有灯光，就不执行，防止报错
+        if (pointLights == null) return;
 
         foreach (var light in pointLights)
         {
@@ -93,15 +91,10 @@ public class LightZone : MonoBehaviour
         }
     }
 
-    // 获取当前灯光强度
     private float GetCurrentIntensity()
     {
-        if (globalLight != null)
-            return globalLight.intensity;
-
-        if (pointLights.Length > 0 && pointLights[0] != null)
+        if (pointLights != null && pointLights.Length > 0 && pointLights[0] != null)
             return pointLights[0].intensity;
-
         return 0f;
     }
 }

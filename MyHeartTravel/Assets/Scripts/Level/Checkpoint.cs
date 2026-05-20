@@ -7,10 +7,12 @@ public class Checkpoint : MonoBehaviour
     private Animator anim;
     public string id;
     public bool activationStatus;
+    public GameObject light2D;
 
     private void Start()
     {
         anim = GetComponent<Animator>();
+        light2D.SetActive(false);
     }
 
     [ContextMenu("Generate checkpoint ID")]
@@ -24,6 +26,7 @@ public class Checkpoint : MonoBehaviour
         if(collision.GetComponent<Player>() != null)
         {
             ActivateCheckpoint();
+            light2D.SetActive(true);
         }
     }
 

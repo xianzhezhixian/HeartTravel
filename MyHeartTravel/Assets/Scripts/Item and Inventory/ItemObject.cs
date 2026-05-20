@@ -4,27 +4,52 @@ using UnityEngine;
 
 public class ItemObject : MonoBehaviour
 {
-    [SerializeField] private Rigidbody2D rb;
     [SerializeField] private ItemData itemData;
+
+
+    private void Start()
+    {
+        StartCoroutine(CheckQuestItem());
+    }
+
+    private IEnumerator CheckQuestItem()
+    {
+        // µÈÁ½Ö¡£¬È·±£ Inventory ºÍ GameData È«²¿¼ÓÔØÍê³É
+        yield return null;
+        yield return null;
+
+        if (itemData == null) yield break;
+        if (itemData.itemType != ItemType.QuestItem) yield break;
+        if (string.IsNullOrEmpty(itemData.itemId)) yield break;
+
+        if (SaveManager.instance == null || SaveManager.instance.gameData == null)
+            yield break;
+
+        // ¹Ø¼üÅÐ¶Ï£º±¾´æµµÊÇ·ñÒÑ¾­ÄÃ¹ý
+        if (SaveManager.instance.gameData.acquiredQuestItemIds.Contains(itemData.itemId))
+        {
+            Destroy(gameObject);
+        }
+    }
+    private void OnValidate()
+    {
+        SetupVisuals();
+    }
+
 
     private void SetupVisuals()
     {
         if (itemData == null)
             return;
 
-        GetComponent<SpriteRenderer>().sprite = itemData.itemIcon;
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr != null)
+            sr.sprite = itemData.itemIcon;
         gameObject.name = "Item - " + itemData.itemName;
     }
 
-    // ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½Æ·
-    public void SetupItem(ItemData _itemData, Vector2 _velocity)
-    {
-        itemData = _itemData;
-        rb.linearVelocity = _velocity;
-        SetupVisuals();
-    }
+ 
 
-    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß£ï¿½
     public void PickupItem()
     {
         if (itemData == null)
@@ -32,9 +57,21 @@ public class ItemObject : MonoBehaviour
 
         if (itemData.itemType == ItemType.QuestItem)
         {
+            // ¼ÇÂ¼µ½µ±Ç°´æµµ
+            if (SaveManager.instance != null && SaveManager.instance.gameData != null)
+            {
+                if (!SaveManager.instance.gameData.acquiredQuestItemIds.Contains(itemData.itemId))
+                {
+                    SaveManager.instance.gameData.acquiredQuestItemIds.Add(itemData.itemId);
+                    SaveManager.instance.SaveGame();
+                }
+            }
+
             AudioManager.instance.PlaySFX(11, transform);
             Inventory.instance.AddItem(itemData);
             Destroy(gameObject);
         }
     }
+
+
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-public class UI_ItemTooltip : MonoBehaviour
+public class UI_WeaponTooltip : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI itemNameText;
     //[SerializeField] private TextMeshProUGUI itemTypeText;

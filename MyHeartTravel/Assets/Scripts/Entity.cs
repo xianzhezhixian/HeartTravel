@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Entity : MonoBehaviour
 {
-    #region ���
+    #region 组件
     public Animator anim { get; private set; }
     public Rigidbody2D rb { get; private set; }
     public EntityFX fx { get; private set; }
@@ -12,36 +12,36 @@ public class Entity : MonoBehaviour
     public CapsuleCollider2D cd { get; private set; }
     #endregion
 
-    #region �������
-    [Header("�������")]
+    #region 攻击检测
+    [Header("攻击检测")]
     public Transform attackCheck;
     public float attackCheckRadius = 0.8f;
     #endregion
 
-    #region ��ײ�������
-    [Header("������")]
+    #region 碰撞检测
+    [Header("地面检测")]
     public Transform groundCheck;
     public float groundCheckDistance = 0.25f;
     public Vector2 groundBoxSize = new Vector2(0.6f, 0.15f);
 
-    [Header("ǽ����")]
+    [Header("墙壁检测")]
     public Transform wallCheck;
     public float wallCheckDistance = 0.1f;
     public Vector2 wallBoxSize = new Vector2(0.05f, 1f);
 
-    [Header("������")]
+    [Header("检测层")]
     public LayerMask whatIsGround;
     #endregion
 
-    #region ����ϵͳ
-    [Header("������Ϣ")]
+    #region 反击系统
+    [Header("受到打击信息")]
     public Vector2 knockbackPower;
     public Vector2 knockbackOffset;
     public float knockbackDuration;
     protected bool isKnocked;
     #endregion
 
-    #region ������״̬
+    #region 状态
     public int knockbackDir { get; private set; }
     public int facingDir { get; private set; } = 1;
     protected bool facingRight = true;
@@ -69,7 +69,7 @@ public class Entity : MonoBehaviour
 
     }
 
-    #region �ٶȿ���
+    #region 速度函数
     public void SetZeroVelocity()
     {
         if (isKnocked) return;
@@ -91,12 +91,12 @@ public class Entity : MonoBehaviour
     }
     #endregion
 
-    #region ��ײ���
+    #region 碰撞检测
     public virtual bool IsGroundedDetected()
     {
         if (groundCheck == null) return false;
 
-        // Ĭ��ʵ�֣������ã�
+        // 默认检测点，地面检测
         Vector2 boxCenter =
             groundCheck.position + Vector3.down * groundCheckDistance * 0.5f;
 
@@ -113,7 +113,7 @@ public class Entity : MonoBehaviour
     }
 
     /// <summary>
-    /// ʹ��BoxCast���ǽ�棬��ֹǽ�Ƕ���
+    /// 使用BoxCast检测墙壁，防止角色被堵住
     /// </summary>
     public virtual bool IsWallDetected()
     {
@@ -132,7 +132,7 @@ public class Entity : MonoBehaviour
     }
 
     /// <summary>
-    /// ����ȷ�ĵ����⣨������������
+    /// 精确检测地面碰撞（使用胶囊碰撞器检测）
     /// </summary>
     public virtual bool IsGroundedPrecise()
     {
@@ -149,12 +149,12 @@ public class Entity : MonoBehaviour
     }
     #endregion
 
-    #region ���ӻ�����
+    #region 可视化调试
     protected virtual void OnDrawGizmos()
     {
         if (groundCheck == null || wallCheck == null) return;
 
-        // ===== ������ =====
+        // ===== 地面检测 =====
         Gizmos.color = Color.green;
         Vector3 boxCenter =
             groundCheck.position + Vector3.down * groundCheckDistance * 0.5f;
@@ -173,7 +173,7 @@ public class Entity : MonoBehaviour
     }
     #endregion
 
-    #region ��תϵͳ
+    #region 翻转系统
     public virtual void Flip()
     {
         if (isKnocked) return;
@@ -194,11 +194,17 @@ public class Entity : MonoBehaviour
     }
     #endregion
 
-    #region ����ϵͳ
+    #region 受击
     public virtual void DamageImpact() => StartCoroutine(HitKnockback());
 
     public virtual void SetupKnockbackDirection(Transform _damageDirection)
     {
+        //添加空值检查
+        if (_damageDirection == null)
+        {
+            knockbackDir = -facingDir;
+            return;
+        }
         if (_damageDirection.position.x > transform.position.x)
             knockbackDir = -1;
         else
@@ -222,16 +228,11 @@ public class Entity : MonoBehaviour
         yield return new WaitForSeconds(knockbackDuration);
 
         isKnocked = false;
-        SetupZeroKnockbackPower();
     }
 
-    protected virtual void SetupZeroKnockbackPower()
-    {
-        knockbackPower = Vector2.zero;
-    }
     #endregion
 
-    #region �麯��
+    #region 减速
     public virtual void SlowEntityBy(float _slowPercentage, float _slowDuration) { }
     protected virtual void ReturnDefualtSpeed() { anim.speed = 1; }
     public virtual void Die() { }

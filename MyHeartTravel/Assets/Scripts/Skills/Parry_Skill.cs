@@ -25,8 +25,7 @@ public class Parry_Skill : Skill
 
         if (restoreUnlocked)
         {
-            int restoreAmount = Mathf.RoundToInt(player.stats.GetMaxHealthValue() * restoreHealthPecentage);
-            player.stats.IncreaseHealthBy(restoreAmount);
+            //int restoreAmount = Mathf.RoundToInt(player.stats.GetMaxHealthValue() * restoreHealthPecentage);
         }
 
     }

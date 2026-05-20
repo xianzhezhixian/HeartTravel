@@ -28,6 +28,12 @@ public class GameData
     public int currentEnergy = 0;
     public int maxEnergy = 100;
 
+    //本存档已获得的任务道具 ID
+    public List<string> acquiredQuestItemIds = new List<string>();
+
+    //拉杆状态（key = leverID, value = 是否开启）
+    public SerializableDictionary<string, bool> leverStates = new SerializableDictionary<string, bool>();
+
     public GameData()
     {
         this.lostCurrencyX = 0;
@@ -45,10 +51,16 @@ public class GameData
         volumeSettings = new SerializableDictionary<string, float>();
         npcDialogueIndex = new SerializableDictionary<string, int>();
 
+
+
         // 初始化武器池和能量
         unlockedWeaponIds = new List<string>();
         currentEnergy = 0;
         maxEnergy = 100;
+
+        // 初始化
+        acquiredQuestItemIds = new List<string>();
+
 
     }
 }

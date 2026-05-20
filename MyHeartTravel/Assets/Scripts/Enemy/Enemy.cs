@@ -31,7 +31,7 @@ public class Enemy : Entity
     public float maxAttackCooldown;
     [HideInInspector] public float lastTimeAttacked;
 
-
+    public float detectionRadius = 6f;  // 检测半径
     public EnemyStateMachine stateMachine { get; private set; }
     public string lastAnimBoolName {  get; private set; }
 
@@ -119,18 +119,33 @@ public class Enemy : Entity
     }
     public virtual void AnimationFinishTrigger() => stateMachine.currentState.AnimationFinishTrigger();
 
-    //是否侦测到玩家 侦测圆
-    public virtual RaycastHit2D IsPlayerDetected()
-    {
-        RaycastHit2D playerDetected = Physics2D.Raycast(wallCheck.position, Vector2.right * facingDir, 25, whatIsPlayer);
-        RaycastHit2D wallDetected = Physics2D.Raycast(wallCheck.position, Vector2.right * facingDir, 25, whatIsGround);
+ 
 
-        if(wallDetected)
-        {
-            if(wallDetected.distance < playerDetected.distance)
-                return default(RaycastHit2D);
-        }
-        return playerDetected;
+    //是否侦测到玩家 侦测圆
+    public virtual bool IsPlayerDetected()
+    {
+        // 圆形检测，更符合直觉
+        Collider2D playerCollider = Physics2D.OverlapCircle(
+            transform.position,
+            detectionRadius,
+            whatIsPlayer
+        );
+
+        if (playerCollider == null) return false;
+
+        // 检查是否有墙阻挡
+        Vector2 directionToPlayer = playerCollider.transform.position - wallCheck.position;
+        RaycastHit2D wallHit = Physics2D.Raycast(
+            wallCheck.position,  // 使用 wallCheck 而不是 transform.position
+            directionToPlayer.normalized,
+            directionToPlayer.magnitude,
+            whatIsGround
+        );
+        // 可视化调试
+        Debug.DrawLine(wallCheck.position, playerCollider.transform.position,
+                       wallHit.collider == null ? Color.green : Color.red, 0.1f);
+
+        return wallHit.collider == null;  // 没有墙阻挡才返回 true
     }
 
 

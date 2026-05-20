@@ -6,14 +6,17 @@ using UnityEngine;
 public class PlayerStats : CharacterStats
 {
     private Player player;
-    private int lastMaxHealth; // 记录上一次的最大生命值
 
     [Header("默认武器")]
     public ItemData_Weapon defaultWeapon; // 默认武器
+    
+    [Header("心数系统")]
+    public HeartSystem hearts = new HeartSystem();
 
     // 当前装备的武器
     public ItemData_Weapon currentWeapon;
 
+    public System.Action<int, int> onPlayerHeartsChanged;
     // 武器计时器相关
     private Coroutine weaponTimerCoroutine;
     private float weaponDuration = 10f; // 武器持续时间
@@ -23,9 +26,9 @@ public class PlayerStats : CharacterStats
     {
         base.Start();
         player = GetComponent<Player>();
-        // 初始化 lastMaxHealth
-        lastMaxHealth = GetMaxHealthValue();
-        maxHealth.onValueChanged += OnMaxHealthChanged;
+
+        // 初始化心数
+        hearts.ResetToFull();
 
         // 装备默认武器
         EquipDefaultWeapon();
@@ -47,13 +50,11 @@ public class PlayerStats : CharacterStats
     {
         if (defaultWeapon == null)
         {
-            Debug.LogWarning("默认武器未设置！");
             return;
         }
 
         currentWeapon = defaultWeapon;
         defaultWeapon.ApplyWeaponStats(this);
-        Debug.Log($"装备默认武器：{defaultWeapon.itemName}");
     }
 
     // 装备武器并开始计时
@@ -93,65 +94,74 @@ public class PlayerStats : CharacterStats
         }
     }
 
-    private void OnMaxHealthChanged(int oldValue, int newValue)
-    {
-        // 按比例调整当前生命值
-        AdjustCurrentHealthProportionally(oldValue, newValue);
 
-        // 更新 lastMaxHealth
-        lastMaxHealth = newValue;
+    // 重写 TakeDamage 方法
+    public override void TakeDamage(int _damage, Transform _attacker = null)
+    {
+        // 玩家不受数值伤害，只扣心
+        TakeHeartDamage(_attacker);
     }
 
-    private void AdjustCurrentHealthProportionally(int oldMax, int newMax)
+    // 玩家专用：扣心
+    public void TakeHeartDamage(Transform _attacker)
     {
-        if (oldMax <= 0)
+        if (isInvincible || isDead) return;
+
+        bool survived = hearts.LoseHeart();
+        onPlayerHeartsChanged?.Invoke(hearts.currentHearts, hearts.maxHearts);
+
+        if (fx != null)
         {
-            currentHealth = newMax;
-            return;
+            fx.StartCoroutine(fx.FlashFX());  // 闪白效果
         }
 
-        //  保存当前的生命值
-        int oldCurrentHealth = currentHealth;
-
-        //  计算比例
-        float healthPercentage = (float)oldCurrentHealth / oldMax;
-
-        //  计算新的生命值（不限制）
-        int newCurrentHealth = Mathf.RoundToInt(newMax * healthPercentage);
-
-        //  更新当前生命值
-        currentHealth = newCurrentHealth;
-
-        //  触发 UI 更新
-        if (onHealthChanged != null)
+        if (player != null)
         {
-            onHealthChanged();
+            player.SetupKnockbackDirection(_attacker);
+            // 击退效果
+            // 触发击退效果
+            player.DamageImpact();
+        }
+
+        AudioManager.instance.PlaySFX(19);
+        // 受击效果
+        if (fx != null)
+        {;
+            fx.StartCoroutine(fx.FlashFX());  // 闪白效果
+        }
+
+        // 无敌时间
+        if (player != null)
+        {
+            StartCoroutine(InvincibleTimer());
+        }
+
+
+        if (!survived)
+        {
+            Die();
         }
     }
 
-    public void UpdateMaxHealth()
+    // 无敌时间协程
+    private IEnumerator InvincibleTimer()
     {
-        int newMaxHealth = GetMaxHealthValue();
-       
-        // 如果当前生命值超过新的最大值，则调整为最大值
-        if (currentHealth > newMaxHealth)
-        {
-            currentHealth = newMaxHealth;
-        }
-
-        // 触发 UI 更新
-        if (onHealthChanged != null)
-            onHealthChanged();
+        isInvincible = true;
+        yield return new WaitForSeconds(1f); // 无敌1秒
+        isInvincible = false;
     }
-    private void OnDestroy()
+    // 玩家专用：加心
+    public void HealHeart()
     {
-        // 取消订阅，避免内存泄漏
-        maxHealth.onValueChanged -= OnMaxHealthChanged;
+        hearts.GainHeart();
+        onPlayerHeartsChanged?.Invoke(hearts.currentHearts, hearts.maxHearts);
     }
 
-    public override void TakeDamage(int _damage)
+    // 增加最大心数
+    public void AddMaxHeart()
     {
-        base.TakeDamage(_damage);
+        hearts.AddMaxHeart();
+        onPlayerHeartsChanged?.Invoke(hearts.currentHearts, hearts.maxHearts);
     }
 
     protected override void Die()
@@ -167,48 +177,17 @@ public class PlayerStats : CharacterStats
 
     }
 
-    protected override void DecreaseHealthBy(int _damage)
-    {
-        base.DecreaseHealthBy(_damage);
-
-        if(isDead)
-            return;
-
-        if(_damage > GetMaxHealthValue() * .3f)
-        {
-            player.SetupKnockbackPower(new Vector2(10,6));
-            player.fx.ScreenShake(player.fx.shakeHighDamage);
-            
-            AudioManager.instance.PlaySFX(19);
-        }
-
-    }
-
-    public override void OnEvasion()
-    {
-        player.skill.dodge.CreateMirageOnDodge();
-
-    }
 
     public void CloneDoDamage(CharacterStats _targetStats,float _multiplier)
     {
-        if (TargetcanAvoidAttack(_targetStats))
-            return;
 
         int totalDamage = damage.GetValue();
 
         if(_multiplier>0)
             totalDamage = Mathf.RoundToInt(totalDamage*_multiplier);
 
-        if (CanCrit())
-        {
-            totalDamage = CalculateCriticalDamage(totalDamage);
-        }
-
-        totalDamage = CheckTargetArmor(_targetStats, totalDamage);
         _targetStats.TakeDamage(totalDamage);
 
-        DoMagicalDamage(_targetStats);
     }
 
 

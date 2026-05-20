@@ -6,23 +6,47 @@ public class EnemyStats : CharacterStats
 {
     private Enemy enemy;
     private EnergyDrop energyDrop;
-    public Stat soulsDropAmount;
 
+    [Header("生命值系统")]
+    public int currentHealth;      //  当前生命值
+    public Stat maxHealth;         //  最大生命值
+
+    public System.Action<int, int> onEnemyHealthChanged;
 
 
     protected override void Start()
     {
-        soulsDropAmount.SetDefaltValue(100);
+       
         base.Start();
+        currentHealth = GetMaxHealthValue();
         enemy = GetComponent<Enemy>();
         energyDrop = GetComponent<EnergyDrop>();
     }
-
-
-
-    public override void TakeDamage(int _damage)
+    public int GetMaxHealthValue()
     {
-        base.TakeDamage(_damage);
+        return maxHealth.GetValue();
+    }
+
+
+    public override void TakeDamage(int _damage, Transform _attacker = null)
+    {
+        if (isInvincible || isDead) return;
+
+
+        currentHealth -= _damage;
+        onEnemyHealthChanged?.Invoke(currentHealth, GetMaxHealthValue());
+
+        //受击效果
+        GetComponent<Entity>().DamageImpact();
+        if (fx != null)
+        {
+            fx.StartCoroutine(fx.FlashFX());  // 闪白效果
+        }
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
 
         BossIdentifier boss = GetComponent<BossIdentifier>();
         if (boss != null)
@@ -47,7 +71,6 @@ public class EnemyStats : CharacterStats
         {
             WeaponGachaManger.instance?.UnlockWeaponByBoss(boss.bossId);
         }
-        PlayerManager.instance.currency += soulsDropAmount.GetValue();
         Destroy(gameObject, 5f);
     }
 

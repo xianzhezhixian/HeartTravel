@@ -1,42 +1,63 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-public class PopUpTextFx : MonoBehaviour
+public class PopupTextFx : MonoBehaviour
 {
-    private TextMeshPro myText;
+    [Header("移动")]
+    [SerializeField] private float moveSpeed = 2f;
+    [SerializeField] private float randomSpread = 0.5f;
 
-    [SerializeField] private float speed;
-    [SerializeField] private float disappearSpeed;
-    [SerializeField] private float colorDisappearSpeed;
+    [Header("消失")]
+    [SerializeField] private float lifeTime = 1f;
+    [SerializeField] private float fadeSpeed = 2f;
 
-    [SerializeField] private float lifeTime;
+    private TextMeshPro tmp;
+    private Vector3 moveDirection;
+    private float timer;
 
-    private float textTimer;
-
-    private void Start()
+    void Awake()
     {
-        myText = GetComponent<TextMeshPro>();
-        textTimer = lifeTime;
+        tmp = GetComponent<TextMeshPro>();
     }
 
-    private void Update()
+    void Start()
     {
-        transform.position = Vector2.MoveTowards(transform.position, new Vector2(transform.position.x, transform.position.y + 1), speed * Time.deltaTime);         
-        textTimer -= Time.deltaTime;
+        // 随机方向
+        float x = Random.Range(-randomSpread, randomSpread);
+        float y = Random.Range(0.5f, 1.5f);
+        moveDirection = new Vector3(x, y, 0).normalized;
 
-        if (textTimer <= 0)
+        timer = lifeTime;
+    }
+
+    void Update()
+    {
+        // 移动
+        transform.position += moveDirection * moveSpeed * Time.deltaTime;
+
+        // 生命周期
+        timer -= Time.deltaTime;
+
+        if (timer <= 0)
         {
-            float alpha = myText.color.a - colorDisappearSpeed * Time.deltaTime;
+            Color c = tmp.color;
+            c.a -= fadeSpeed * Time.deltaTime;
+            tmp.color = c;
 
-            myText.color = new Color(myText.color.r, myText.color.g, myText.color.b, alpha);
-
-            if (myText.color.a < .5f)
-                speed = disappearSpeed;
-
-            if(myText.color.a <= 0)
+            if (c.a <= 0)
                 Destroy(gameObject);
         }
+    }
+
+    public void SetText(string text)
+    {
+        if (tmp != null)
+            tmp.text = text;
+    }
+
+    public void SetColor(Color color)
+    {
+        if (tmp != null)
+            tmp.color = color;
     }
 }

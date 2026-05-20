@@ -7,7 +7,6 @@ public class SkeletonBattleState : EnemyState
     private Transform player;
     private Enemy_Skeleton enemy;
     private int moveDir;
-
     private bool flippedOnce;
     public SkeletonBattleState(Enemy _enemyBase, EnemyStateMachine _stateMachine, string _animBoolName, Enemy_Skeleton enemy) : base(_enemyBase, _stateMachine, _animBoolName)
     {
@@ -32,7 +31,10 @@ public class SkeletonBattleState : EnemyState
         if (enemy.IsPlayerDetected())
         {
             stateTimer = enemy.battleTime;
-            if (enemy.IsPlayerDetected().distance < enemy.attackDistance)
+            // 计算玩家的距离
+            float distanceToPlayer = Vector2.Distance(enemy.transform.position, player.position);
+
+            if (distanceToPlayer < enemy.attackDistance)
             {
                 if(CanAttack())
                     stateMachine.ChangeState(enemy.attackState);
@@ -52,7 +54,13 @@ public class SkeletonBattleState : EnemyState
 
         float distanceToPlayerX = Mathf.Abs(player.position.x - enemy.transform.position.x);
         if (distanceToPlayerX < .8f)
+        {
+            // 缓慢减速到0，而不是直接设为0
+            float slowDownSpeed = enemy.rb.linearVelocity.x * 0.9f; // 每帧减速10%
+            enemy.SetVelocity(slowDownSpeed, enemy.rb.linearVelocity.y);
             return;
+        }
+
         if (player.position.x > enemy.transform.position.x)
             moveDir = 1;
         else if (player.position.x < enemy.transform.position.x)

@@ -63,22 +63,36 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
             if (unlockedWeapons.Contains(mapping.weapon))
                 continue;
 
-            // 查找任务道具
-            InventoryItem questItem = stash.Find(item => item.data == mapping.requiredItem);
+            // 检查是否拥有所有需要的任务道具
+            bool hasAllItems = true;
 
-            if (questItem != null && questItem.stackSize >= mapping.requiredAmount)
+            foreach (var requiredItem in mapping.requiredItems)
+            {
+                InventoryItem inventoryItem = stash.Find(item => item.data == requiredItem.item);
+
+                if (inventoryItem == null || inventoryItem.stackSize < requiredItem.requiredAmount)
+                {
+                    hasAllItems = false;
+                    break;
+                }
+            }
+
+            // 如果拥有所有道具，解锁武器
+            if (hasAllItems)
             {
                 // 解锁武器
                 unlockedWeapons.Add(mapping.weapon);
 
-                // 从 stash 中扣除任务道具
-                for (int i = 0; i < mapping.requiredAmount; i++)
+                // 从 stash 中扣除所有任务道具
+                foreach (var requiredItem in mapping.requiredItems)
                 {
-                    Inventory.instance.RemoveItem(mapping.requiredItem);
+                    for (int i = 0; i < requiredItem.requiredAmount; i++)
+                    {
+                        Inventory.instance.RemoveItem(requiredItem.item);
+                    }
                 }
 
                 Debug.Log($"任务道具解锁武器：{mapping.weapon.itemName}");
-
                 onWeaponUnlocked?.Invoke();
             }
         }
@@ -138,7 +152,7 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
         onWeaponUnlocked?.Invoke();
     }
 
-    public void SaveData(ref GameData _data)
+    public void SaveData(GameData _data)
     {
         _data.unlockedWeaponIds.Clear();
 
@@ -179,9 +193,17 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
     [System.Serializable]
     public class QuestItemWeaponMapping
     {
-        public ItemData requiredItem;
-        public int requiredAmount = 7;
+        [Header("所需任务道具")]
+        public List<RequiredItem> requiredItems = new List<RequiredItem>();
+
+        [Header("解锁的武器")]
         public ItemData_Weapon weapon;
     }
 
+    [System.Serializable]
+    public class RequiredItem
+    {
+        public ItemData item;          // 任务道具类型
+        public int requiredAmount = 1; // 需要的数量
+    }
 }

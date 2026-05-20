@@ -4,21 +4,21 @@ using UnityEngine;
 
 public class EnergyDrop : MonoBehaviour
 {
-    [Header("�������������ɵ���")]
+    [Header("能量球数量")]
     [SerializeField] private int minEnergyOrbs = 1;
     [SerializeField] private int maxEnergyOrbs = 3;
 
-    [Header("�ŷ��ٶȣ��ɵ���")]
+    [Header("能量球掉落速度")]
     [SerializeField] private float minSpeedX = -3f;
     [SerializeField] private float maxSpeedX = 3f;
     [SerializeField] private float minSpeedY = 3f;
     [SerializeField] private float maxSpeedY = 6f;
 
-    [Header("����")]
+    [Header("能量球预制体")]
     [SerializeField] private GameObject energyOrbPrefab;
     [SerializeField] private bool isBoss = false;
 
-    // ��ͨ��������
+    // 通过死亡掉落能量球
     public void DropEnergyOnDeath()
     {
         if (energyOrbPrefab == null)
@@ -32,7 +32,7 @@ public class EnergyDrop : MonoBehaviour
         }
     }
 
-    // BOSS ������
+    // BOSS 受击掉落能量球
     public void DropEnergyOnHit()
     {
         if (energyOrbPrefab == null || !isBoss)
@@ -44,7 +44,7 @@ public class EnergyDrop : MonoBehaviour
         }
     }
 
-    // ���ɵ��������򣨹̶����� = 1��
+    // 生成能量球的方法，每生成的能量球 = 1 颗
     private void SpawnOrb()
     {
         GameObject orb = Instantiate(
@@ -53,10 +53,10 @@ public class EnergyDrop : MonoBehaviour
             Quaternion.identity
         );
 
-        // ÿ���� = 1 ������
+        // 每个能量球 = 1 颗能量
         orb.GetComponent<EnergyOrb>().Setup(1);
 
-        // �ŷ��ٶ�
+        // 随机速度
         Rigidbody2D rb = orb.GetComponent<Rigidbody2D>();
         if (rb != null)
         {

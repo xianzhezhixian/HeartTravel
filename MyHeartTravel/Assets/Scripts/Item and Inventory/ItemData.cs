@@ -19,6 +19,8 @@ public class ItemData : ScriptableObject
     public string itemName;
     public Sprite itemIcon;
     public string itemId;
+    [TextArea]
+    public string introduceDescription;
 
     protected StringBuilder sb  = new StringBuilder();
     //每当你在Unity编辑器中修改了与这个脚本关联的对象的任何字段，这个方法就会被调用。

@@ -19,8 +19,11 @@ public class Enemy_AnimationTriggers : MonoBehaviour
         {
             if (hit.GetComponent<Player>() != null)
             {
-                PlayerStats target = hit.GetComponent<PlayerStats>();
-                enemy.stats.DoDamage(target);
+                PlayerStats targetStats = hit.GetComponent<PlayerStats>();
+                if (targetStats != null)
+                {
+                    enemy.stats.DoDamage(targetStats, transform);
+                }
 
             }
 

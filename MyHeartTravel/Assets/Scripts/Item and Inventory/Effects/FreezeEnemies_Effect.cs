@@ -11,8 +11,8 @@ public class FreezeEnemies_Effect : ItemEffect
     {
         PlayerStats playerStats = PlayerManager.instance.player.GetComponent<PlayerStats>();
 
-        if(playerStats.currentHealth > playerStats.GetMaxHealthValue() * .1f)
-            return;
+        //if(playerStats.currentHealth > playerStats.GetMaxHealthValue() * .1f)
+        //    return;
 
         //if(!Inventory.instance.CanUseArmor())
         //    return;

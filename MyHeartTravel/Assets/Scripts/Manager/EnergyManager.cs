@@ -29,7 +29,29 @@ public class EnergyManager : MonoBehaviour,ISaveManager
     // 增加能量
     public void AddEnergy(int amount)
     {
-        currentEnergy = Mathf.Min(currentEnergy + amount, maxEnergy);
+        int newEnergy = currentEnergy + amount;
+
+        // 检查是否溢出
+        if (newEnergy > maxEnergy)
+        {
+            // 计算溢出的能量
+            int overflowAmount = newEnergy - maxEnergy;
+
+            // 将溢出的能量转换为货币
+            if (PlayerManager.instance != null)
+            {
+                PlayerManager.instance.currency += overflowAmount;
+                Debug.Log($"能量溢出 {overflowAmount}，已转换为货币");
+            }
+
+            // 能量设为最大值
+            currentEnergy = maxEnergy;
+        }
+        else
+        {
+            currentEnergy = newEnergy;
+        }
+
         OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
 
     }
@@ -81,7 +103,7 @@ public class EnergyManager : MonoBehaviour,ISaveManager
     }
 
 
-    public void SaveData(ref GameData _data)
+    public void SaveData(GameData _data)
     {
         _data.currentEnergy = currentEnergy;
         _data.maxEnergy = maxEnergy;

@@ -11,8 +11,8 @@ public class Heal_Effect : ItemEffect
     {
         PlayerStats playerStats = PlayerManager.instance.player.GetComponent<PlayerStats>();
 
-        int healAmount =  Mathf.RoundToInt(playerStats.GetMaxHealthValue() * healPercent);
+        //int healAmount =  Mathf.RoundToInt(playerStats.GetMaxHealthValue() * healPercent);
 
-        playerStats.IncreaseHealthBy(healAmount);
+        //playerStats.IncreaseHealthBy(healAmount);
     }
 }

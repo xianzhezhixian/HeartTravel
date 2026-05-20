@@ -4,13 +4,19 @@ using UnityEngine;
 
 public class Player : Entity
 {
-    [Header("¹¥»÷Ï¸½Ú")]
+    [Header("æ”»å‡»")]
     public Vector2[] attackMovement;
     public float counterAttackDuration = .2f;
-   
+
+
+
+    [Header("æ¥è§¦ä¼¤å®³æ£€æµ‹")]
+    public float contactRadius = 0.35f;   // æ¯”è§’è‰²ç•¥å¤§ä¸€ç‚¹
+    public LayerMask enemyLayer;
+
     public bool isBusy { get;private set; }
 
-    [Header("ÌøÔ¾ÊÖ¸ĞÓÅ»¯")]
+    [Header("æ—¶é—´")]
     public float coyoteTime = 0.15f;
     public float jumpBufferTime = 0.1f;
     public float hangTimeGravity = 2f;
@@ -19,17 +25,20 @@ public class Player : Entity
     [HideInInspector] public float jumpBufferTimer;
 
 
-    [Header("ÒÆ¶¯ĞÅÏ¢")]
+    [Header("è¿åŠ¨")]
     public float moveSpeed = 8f;
     public float jumpForce;
     public float swordReturnImpact;
     private float defaultMoveSpeed;
     private float defaultJumpForce; 
 
-    [Header("³å´ÌĞÅÏ¢")]
+    [Header("å†²åˆº")]
     public float dashSpeed;
     public float dashDuration;
     private float defaultDashSpeed;
+
+         
+
     public float dashDir { get; private set; }
 
     public PlayerStats playerStats { get; private set; }
@@ -105,6 +114,7 @@ public class Player : Entity
         base.Update();
         stateMachine.currentState.Update();
         CheckForDashInput();
+        CheckEnemyContact();
 
         if (Input.GetKeyDown(KeyCode.X))
         {
@@ -118,13 +128,11 @@ public class Player : Entity
 
      
 
-        // Ö»¹ÜÀí Coyote Time
         if (IsGroundedDetected())
             coyoteTimer = coyoteTime;
         else
             coyoteTimer -= Time.deltaTime;
 
-        //Ö»ÒªÔÚ¿ÕÖĞ & ÂäµØ ¡ú ½ø Grounded
         if (isGrounded &&
             (stateMachine.currentState == airState ||
              stateMachine.currentState == wallSlide))
@@ -135,6 +143,28 @@ public class Player : Entity
 
     }
 
+    private void CheckEnemyContact()
+    {
+        if (playerStats.isInvincible || playerStats.isDead)
+            return;
+
+        Collider2D[] hits = Physics2D.OverlapCircleAll(
+            transform.position,
+            contactRadius,
+            enemyLayer
+        );
+
+        if (hits.Length > 0)
+        {
+            // éšä¾¿å–ä¸€ä¸ªæ•Œäººå³å¯
+            Transform attacker = hits[0].transform;
+            playerStats.TakeHeartDamage(attacker);
+        }
+    }
+
+
+
+
     public override bool IsGroundedDetected()
     {
         if (cd == null) return false;
@@ -144,7 +174,7 @@ public class Player : Entity
             cd.bounds.min.y + 0.05f
         );
 
-        // ¸üÕ­¡¢¸ü¶Ì
+        // ï¿½ï¿½Õ­ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         Vector2 boxSize = new Vector2(
             cd.bounds.size.x * 0.35f,
             0.08f
@@ -155,7 +185,7 @@ public class Player : Entity
             boxSize,
             0f,
             Vector2.down,
-            0.08f, // Ô­À´ÊÇ 0.15
+            0.08f, // Ô­ï¿½ï¿½ï¿½ï¿½ 0.15
             whatIsGround
         );
 
@@ -165,6 +195,12 @@ public class Player : Entity
     protected override void OnDrawGizmos()
     {
         base.OnDrawGizmos();
+
+        //æ°¸è¿œå…ˆç”»ï¼Œä¸ä¾èµ– cd
+        Gizmos.color = Color.magenta;
+        Gizmos.DrawWireSphere(transform.position, contactRadius);
+
+
         if (cd == null) return;
 
         Gizmos.color = Color.cyan;
@@ -173,6 +209,7 @@ public class Player : Entity
 
         Gizmos.DrawWireCube(boxCenter, boxSize);
         Gizmos.DrawLine(boxCenter, boxCenter + Vector2.down * 0.08f);
+
     }
 
     private void TryGachaWeapon()
@@ -249,8 +286,4 @@ public class Player : Entity
         stateMachine.ChangeState(deadState);
     }
 
-    protected override void SetupZeroKnockbackPower()
-    {
-        knockbackPower = new Vector2(0,0);
-    }
 }

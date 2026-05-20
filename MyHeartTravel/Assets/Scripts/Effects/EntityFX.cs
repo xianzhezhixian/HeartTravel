@@ -28,15 +28,6 @@ public class EntityFX : MonoBehaviour
     [SerializeField] private Material hitMat;
     private Material originalMat;
 
-    [Header("受伤颜色")]
-    [SerializeField] private Color[] chillColor;
-    [SerializeField] private Color[] igniteColor;
-    [SerializeField] private Color[] shockColor;
-
-    [Header("受伤特效")]
-    [SerializeField] private ParticleSystem igniteFX;
-    [SerializeField] private ParticleSystem chillFX;
-    [SerializeField] private ParticleSystem shockFX;
 
     [Header("攻击特效")]
     [SerializeField] private GameObject hitFX;
@@ -44,6 +35,7 @@ public class EntityFX : MonoBehaviour
 
     [Space]
     [SerializeField] private ParticleSystem dustFX;
+
     protected virtual void Start()
     {
         sr = GetComponentInChildren<SpriteRenderer>();
@@ -56,16 +48,32 @@ public class EntityFX : MonoBehaviour
         afterImageCooldownTimer-= Time.deltaTime;
     }
 
-    public void CreatePopUpText(string _text)
+    public void CreatePopUpText(string text, Color? color = null)
     {
-        float randowX = Random.Range(-1, 1);
-        float randowY = Random.Range(1, 3);
+        if (popUpTextPrefab == null)
+            return;
 
-        Vector3 positionOffset = new Vector3(randowX, randowY, 0);
+        // 随机偏移
+        Vector3 offset = new Vector3(
+            Random.Range(-0.5f, 0.5f),
+            Random.Range(0.5f, 1.5f),
+            0
+        );
 
-        GameObject newText = Instantiate(popUpTextPrefab,transform.position + positionOffset, Quaternion.identity);
+        GameObject go = Instantiate(
+            popUpTextPrefab,
+            transform.position + offset,
+            Quaternion.identity
+        );
 
-        newText.GetComponent<TextMeshPro>().text = _text;
+        PopupTextFx popup = go.GetComponent<PopupTextFx>();
+        if (popup != null)
+        {
+            popup.SetText(text);
+
+            if (color.HasValue)
+                popup.SetColor(color.Value);
+        }
     }
 
     public void ScreenShake(Vector3 _shakePower)
@@ -92,76 +100,19 @@ public class EntityFX : MonoBehaviour
             sr.color = Color.white;
     }
 
-    private IEnumerator FlashFX()
+    public IEnumerator FlashFX()
     {
+        // 切换到受击材质
         sr.material = hitMat;
-        Color currentColor = sr.color;
         sr.color = Color.white;
 
         yield return new WaitForSeconds(flashDuration);
 
-        sr.color = currentColor;
+        // 恢复原始材质
         sr.material = originalMat;
-    }
-
-    private void RedColorBlink()
-    {
-        if(sr.color != Color.white)
-            sr.color = Color.white;
-        else
-            sr.color = Color.red;
-    }
-
-    private void CancelColorChange()
-    {
-        CancelInvoke();
         sr.color = Color.white;
-        igniteFX.Stop();
-        chillFX.Stop();
-        shockFX.Stop();
     }
 
-    public void IgniteFxFor(float _seconds)
-    {
-        igniteFX.Play();
-        InvokeRepeating("IgniteColorFx", 0, .3f);
-        Invoke("CancelColorChange", _seconds);
-    }
-    public void ChillFxFor(float _seconds)
-    {
-        chillFX.Play();
-        InvokeRepeating("ChillColorFx", 0, .3f);
-        Invoke("CancelColorChange", _seconds);
-    }
-
-    public void ShockFxFor(float _seconds)
-    {
-        shockFX.Play();
-        InvokeRepeating("ShockColorFx", 0, .3f);
-        Invoke("CancelColorChange", _seconds);
-    }
-    private void IgniteColorFx()
-    {
-        if(sr.color != igniteColor[0])
-            sr.color = igniteColor[0];
-        else
-            sr.color = igniteColor[1];
-    }
-    private void ChillColorFx()
-    {
-        if (sr.color != chillColor[0])
-            sr.color = chillColor[0];
-        else
-            sr.color = chillColor[1];
-    }
-
-    private void ShockColorFx()
-    {
-        if (sr.color != shockColor[0])
-            sr.color = shockColor[0];
-        else
-            sr.color = shockColor[1];
-    }
 
     public void CreateHitFx(Transform _target,bool _critical)
     {

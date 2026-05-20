@@ -3,7 +3,8 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Enemy
   layers:
   - Default
   - TransparentFX
@@ -46,6 +47,9 @@ TagManager:
     locked: 0
   - name: Ground
     uniqueID: 890126811
+    locked: 0
+  - name: 'Ornament '
+    uniqueID: 2963083813
     locked: 0
   - name: Foreground
     uniqueID: 2684895387

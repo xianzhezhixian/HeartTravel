@@ -35,7 +35,10 @@ public class SlimeBattleState : EnemyState
         if (enemy.IsPlayerDetected())
         {
             stateTimer = enemy.battleTime;
-            if (enemy.IsPlayerDetected().distance < enemy.attackDistance)
+            // 计算玩家的距离
+            float distanceToPlayer = Vector2.Distance(enemy.transform.position, player.position);
+
+            if (distanceToPlayer < enemy.attackDistance)
             {
                 if (CanAttack())
                     stateMachine.ChangeState(enemy.attackState);
@@ -54,19 +57,19 @@ public class SlimeBattleState : EnemyState
         }
 
         float distanceToPlayerX = Mathf.Abs(player.position.x - enemy.transform.position.x);
-
-
         if (distanceToPlayerX < .8f)
+        {
+            // 缓慢减速到0，而不是直接设为0
+            float slowDownSpeed = enemy.rb.linearVelocity.x * 0.9f; // 每帧减速10%
+            enemy.SetVelocity(slowDownSpeed, enemy.rb.linearVelocity.y);
             return;
-
+        }
 
         if (player.position.x > enemy.transform.position.x)
-                moveDir = 1;
+            moveDir = 1;
         else if (player.position.x < enemy.transform.position.x)
-                moveDir = -1;
+            moveDir = -1;
 
-        if (enemy.IsPlayerDetected() && enemy.IsPlayerDetected().distance < enemy.attackDistance - .1f)
-            return;
         enemy.SetVelocity(enemy.moveSpeed * moveDir, rb.linearVelocity.y);
     }
 

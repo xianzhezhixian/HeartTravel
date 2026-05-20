@@ -18,7 +18,8 @@ public class UI : MonoBehaviour,ISaveManager
     [SerializeField] private GameObject inGameUI;
 
     public UI_SkillToolTip skillToolTip;
-    public UI_ItemTooltip itemToolTip;
+    public UI_WeaponTooltip weaponToolTip;
+    public UI_ItemTip itemTip;
     [SerializeField] private UI_VolumSlider[] volumeSettings;
 
     private void Awake()
@@ -147,7 +148,7 @@ public class UI : MonoBehaviour,ISaveManager
         }
     }
 
-    public void SaveData(ref GameData _data)
+    public void SaveData(GameData _data)
     {
         _data.volumeSettings.Clear();
         foreach (UI_VolumSlider item in volumeSettings)

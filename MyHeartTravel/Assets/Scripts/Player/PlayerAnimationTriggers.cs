@@ -5,6 +5,7 @@ using UnityEngine;
 public class PlayerAnimationTriggers : MonoBehaviour
 {
     private Player player => GetComponentInParent<Player>();
+ 
     private void AnimationTrigger()
     {
         player.AnimationTrigger();
@@ -23,15 +24,8 @@ public class PlayerAnimationTriggers : MonoBehaviour
                 EnemyStats _target = hit.GetComponent<EnemyStats>();
 
                 if(_target != null)
-                    player.stats.DoDamage(_target);
+                    player.stats.DoDamage(_target, transform);
 
-               
-                // 背包获取武器，并响应物品效果
-                //Inventory.instance.GetEquipment(EquipmentType.Weapon).Effect(_target.transform);
-
-                //ItemData_Equipment weaponData = Inventory.instance.GetEquipment(WeaponType .Weapon);
-                //if (weaponData != null)
-                //    weaponData.Effect(_target.transform);
             }
             
         }
@@ -57,8 +51,12 @@ public class PlayerAnimationTriggers : MonoBehaviour
             Enemy enemy = hit.GetComponent<Enemy>();
             if (enemy != null)
             {
-                // 对敌人造成伤害
-                player.stats.DoDamage(enemy.GetComponent<EnemyStats>());
+                // 对敌人造成伤害，传入攻击者（玩家）
+                EnemyStats targetStats = enemy.GetComponent<EnemyStats>();
+                if (targetStats != null)
+                {
+                    player.stats.DoDamage(targetStats, transform);
+                }
             }
         }
     }
