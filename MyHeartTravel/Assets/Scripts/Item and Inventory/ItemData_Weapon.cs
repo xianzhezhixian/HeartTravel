@@ -16,11 +16,19 @@ public class ItemData_Weapon : ItemData
     private int descriptionLength;
 
     //执行物品效果
-    public void Effect(Transform _enemyPosition)
+    public void ExecuteActiveEffects(Transform _playerTransform)
     {
         foreach(var item in itemEffects)
         {
-            item.ExecuteEffect(_enemyPosition);
+            item.ExecuteActiveEffect(_playerTransform);
+        }
+    }
+
+    public void ExecutePassiveEffects(Transform enemyTransform)
+    {
+        foreach (var item in itemEffects)
+        {
+            item.ExecutePassiveEffect(enemyTransform);
         }
     }
 
@@ -36,50 +44,4 @@ public class ItemData_Weapon : ItemData
         playerStats.damage.RemoveModifier(damage);
     }
 
-    //获取武器数值文本
-    public override string GetDescription()
-    {
-        sb.Length = 0;
-        descriptionLength = 0;
-
-
-        for (int i = 0; i < itemEffects.Length; i++)
-        {
-            if (itemEffects[i].effectDescription.Length >0)
-            {
-                sb.AppendLine();
-                sb.AppendLine("Unique +" +itemEffects[i].effectDescription);
-                descriptionLength++;
-            }
-        }
-
-
-        //控制窗口大小
-        if (descriptionLength < 5)
-        {
-            for (int i = 0; i < 5 - descriptionLength; i++)
-            {
-                sb.AppendLine();
-                sb.Append("");
-            }
-        }
-
-
-
-        return sb.ToString();
-    }
-    //// 格式化武器数值文本
-    //private void AddItemDescription(int _value,string _name)
-    //{
-    //    if(_value != 0)
-    //    {
-    //        if (sb.Length > 0)// 如果StringBuilder对象sb中已经有内容
-    //            sb.AppendLine();// 在sb的末尾添加一个换行符，以便新内容从新的一行开始
-
-    //        if (_value > 0)
-    //            sb.Append("+ " + _value + " " + _name);// 将_name和_value格式化为"name: value"的形式，并添加到sb中
-
-    //        descriptionLength++;
-    //    }
-    //}
 }

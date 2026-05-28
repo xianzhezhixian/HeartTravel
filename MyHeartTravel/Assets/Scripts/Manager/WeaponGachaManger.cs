@@ -6,6 +6,7 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
 {
     public static WeaponGachaManger instance;
 
+
     [Header("抽取设置")]
     public int gachaCost = 50;
 
@@ -29,6 +30,8 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
             instance = this;
         else
             Destroy(gameObject);
+
+
     }
 
     //BOSS 死亡时调用（解锁武器）
@@ -42,6 +45,11 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
                 {
                     unlockedWeapons.Add(mapping.weapon);
                     Debug.Log($"BOSS {bossId} 解锁武器：{mapping.weapon.itemName}");
+
+                    // 显示解锁提示（单独处理）
+                    ShowUnlockNotification(mapping.weapon);
+
+                    // 触发通用事件更新UI
                     onWeaponUnlocked?.Invoke();
                 }
                 break;
@@ -49,13 +57,17 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
         }
     }
 
-    // 检查任务道具解锁武器
+    // 在 CheckQuestItemUnlocks 方法中
     public void CheckQuestItemUnlocks()
     {
         if (Inventory.instance == null)
             return;
 
+        // 使用 GetStashList() 方法
         List<InventoryItem> stash = Inventory.instance.GetStashList();
+
+        if (stash == null || stash.Count == 0)
+            return;
 
         foreach (var mapping in questItemUnlocks)
         {
@@ -68,7 +80,12 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
 
             foreach (var requiredItem in mapping.requiredItems)
             {
-                InventoryItem inventoryItem = stash.Find(item => item.data == requiredItem.item);
+                // 在 stash 中查找对应的物品
+                InventoryItem inventoryItem = stash.Find(item =>
+                    item != null &&
+                    item.data != null &&
+                    item.data == requiredItem.item
+                );
 
                 if (inventoryItem == null || inventoryItem.stackSize < requiredItem.requiredAmount)
                 {
@@ -93,9 +110,25 @@ public class WeaponGachaManger : MonoBehaviour,ISaveManager
                 }
 
                 Debug.Log($"任务道具解锁武器：{mapping.weapon.itemName}");
+
+                // 显示解锁提示（单独处理）
+                ShowUnlockNotification(mapping.weapon);
+
+                // 触发通用事件更新UI
                 onWeaponUnlocked?.Invoke();
             }
         }
+    }
+
+    // 专门显示解锁提示的方法
+    private void ShowUnlockNotification(ItemData_Weapon weapon)
+    {
+        // 使用静态实例调用
+        if (UI_InGame.instance != null)
+        {
+            UI_InGame.instance.ShowWeaponUnlockPrompt(weapon);
+        }
+
     }
 
     public ItemData_Weapon GachaWeapon()

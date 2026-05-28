@@ -1,5 +1,5 @@
 %YAML 1.1
-%TAG !u! tag:yousandi.cn,2023:
+%TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16,12 +16,8 @@ MonoBehaviour:
   itemName: Thunder
   itemIcon: {fileID: 397739693, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
   itemId: bf599a9ce4b02bf488d7295a4df70754
+  introduceDescription: "\u96F7\u9706\u5251\uFF0C\u8BA9\u4F60\u7684\u666E\u653B\u66F4\u5177\u6740\u4F24\u529B"
   itemCooldown: 0
   itemEffects:
   - {fileID: 11400000, guid: a79fed1a2282a9e45918eb08abf25c37, type: 2}
   damage: 30
-  critChance: 10
-  critPower: 200
-  fireDamage: 0
-  iceDamage: 0
-  lightningDamage: 20

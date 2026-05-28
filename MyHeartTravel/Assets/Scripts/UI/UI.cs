@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class UI : MonoBehaviour,ISaveManager
 {
@@ -12,40 +13,100 @@ public class UI : MonoBehaviour,ISaveManager
     [Space]
 
     [SerializeField] private GameObject characterUI;
-    [SerializeField] private GameObject skillTreeUI;
+    [SerializeField] private GameObject weaponPoolUI;
     [SerializeField] private GameObject stashUI;
     [SerializeField] private GameObject optionUI;
     [SerializeField] private GameObject inGameUI;
 
-    public UI_SkillToolTip skillToolTip;
-    public UI_WeaponTooltip weaponToolTip;
+    private bool isEndScreenActive;
+
+    public UI_WeaponTip weaponTip;
     public UI_ItemTip itemTip;
     [SerializeField] private UI_VolumSlider[] volumeSettings;
 
     private void Awake()
     {
-        SwitchTo(skillTreeUI);
         fadeScreen.gameObject.SetActive(true);
     }
     void Start()
     {
         SwitchTo(inGameUI);
+        LockCursor();
     }
 
     // Update is called once per frame
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.C))
-            SwitchWithKeyTo(characterUI);
+
+        if (isEndScreenActive)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            SwitchWithKeyTo(weaponPoolUI);
+            UnlockCursor();
+
+        }
+
+        if(Input.GetKeyDown(KeyCode.Escape))
+        {
+            SwitchWithKeyTo(optionUI);
+            UnlockCursor();
+        }
 
         if(Input.GetKeyDown(KeyCode.B))
+        {
             SwitchWithKeyTo(stashUI);
+            UnlockCursor();
+        }
 
-        if(Input.GetKeyDown(KeyCode.K))
-            SwitchWithKeyTo(skillTreeUI);
+        if(Input.GetKeyDown(KeyCode.C))
+        {
+            SwitchWithKeyTo(characterUI);
+            UnlockCursor();
+        }
+        if (DialogueManager.instance != null && DialogueManager.instance.IsDialogueActive())
+            return;
+        if(!weaponPoolUI.activeSelf && !optionUI.activeSelf && !stashUI.activeSelf && !characterUI.activeSelf)
+            LockCursor();
+    }
 
-        if(Input.GetKeyDown(KeyCode.O))
-            SwitchWithKeyTo(optionUI);
+    public void UnlockCursor()
+    {
+        Cursor.visible = true; // 显示鼠标箭头
+        Cursor.lockState = CursorLockMode.None; // 解锁鼠标，允许其移动到屏幕外
+    }
+
+    public void LockCursor()
+    {
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked; // 锁定在屏幕中心      
+
+    }
+    public void ExitToMainMenu()
+    {
+        StartCoroutine(LoadMainMenuWithFade());
+    }
+
+    IEnumerator LoadMainMenuWithFade()
+    {
+        // 播放点击音效
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySFX(7);
+
+        // 确保游戏恢复运行
+        Time.timeScale = 1f;
+
+        // 关键：先存档！
+        SaveManager.instance?.SaveGame();
+        // 淡出
+        fadeScreen.FadeOut();
+
+        // 等待淡出完成
+        yield return new WaitForSeconds(1.5f);
+
+        // 切换到主界面
+        SceneManager.LoadScene("MainMenu");
     }
 
     public void SwitchTo(GameObject _menu)
@@ -91,7 +152,7 @@ public class UI : MonoBehaviour,ISaveManager
             if(transform.GetChild(i).gameObject.activeSelf && transform.GetChild(i).GetComponent<UI_FadeScreen>() == null)
                 return;
         }
-
+        LockCursor();
         SwitchTo(inGameUI);
     }
 
@@ -122,6 +183,8 @@ public class UI : MonoBehaviour,ISaveManager
 
     public void SwitchOnEndScreen()
     {
+        isEndScreenActive = true;
+        UnlockCursor();
         fadeScreen.FadeOut();
         StartCoroutine(EndScreenCorutine());
     }
@@ -134,7 +197,11 @@ public class UI : MonoBehaviour,ISaveManager
         restartButton.SetActive(true);
     }
 
-    public void RestartGameButton() => GameManager.instance.RestartScene();
+    public void RestartGameButton()
+    {
+        isEndScreenActive = false;
+        GameManager.instance.RestartScene();
+    }
 
     public void LoadData(GameData _data)
     {

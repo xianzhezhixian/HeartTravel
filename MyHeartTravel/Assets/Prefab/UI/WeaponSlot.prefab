@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1822612487498064216}
   - component: {fileID: 7107768816722211783}
   - component: {fileID: 5376140046016566089}
+  - component: {fileID: 1894128738039269795}
   m_Layer: 5
   m_Name: WeaponSlot
   m_TagString: Untagged
@@ -75,3 +76,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1894128738039269795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 535830133015402926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 532a6f2afe5ac4d40baaf4c70097435c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSlot
+  weaponImage: {fileID: 5376140046016566089}
+  weapon: {fileID: 0}

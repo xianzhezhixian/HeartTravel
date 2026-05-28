@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f62e9f9e83c75f409fa8a718bd560fb, type: 3}
+  m_Name: Bounce Sword
+  m_EditorClassIdentifier: Assembly-CSharp::BounceSwordEffect
+  effectDescription: 
+  timeStopUnlocked: 0
+  vulnerableUnlocked: 0
+  launchForce: {x: 15, y: 15}
+  swordGravity: 2
+  freezeTimeDuration: 0.5
+  returnSpeed: 12
+  numberOfDots: 10
+  spaceBetweenDots: 0.2
+  swordPrefab: {fileID: 7668951150070746048, guid: 0719e6facedef3a4abde9d1f0d629ba4, type: 3}
+  bounceAmount: 3
+  bounceSpeed: 15

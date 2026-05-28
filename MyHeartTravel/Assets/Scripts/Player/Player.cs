@@ -36,14 +36,15 @@ public class Player : Entity
     public float dashSpeed;
     public float dashDuration;
     private float defaultDashSpeed;
+    public float dashCooldown = 3f; // 冲刺冷却时间
+    private float dashCooldownTimer = 0f; // 冲刺冷却计时器
 
-         
+
 
     public float dashDir { get; private set; }
 
     public PlayerStats playerStats { get; private set; }
 
-    public SkillManager skill { get; private set; }
     public GameObject sword { get; private set; }
 
 
@@ -63,7 +64,6 @@ public class Player : Entity
 
     public PlayerAimSwordState aimSword { get; private set; }
     public PlayerCatchSwordState catchSword { get; private set; }
-    public PlayerBlackholeState blackHole { get; private set; }
     public PlayerDeadState deadState { get; private set; }
     #endregion  
 
@@ -84,7 +84,6 @@ public class Player : Entity
 
         aimSword = new PlayerAimSwordState(this, stateMachine, "AimSword");
         catchSword = new PlayerCatchSwordState(this, stateMachine, "CatchSword");
-        blackHole = new PlayerBlackholeState(this, stateMachine, "Jump");
         deadState = new PlayerDeadState(this, stateMachine, "Die");
 
     }
@@ -92,7 +91,6 @@ public class Player : Entity
     {
         base.Start();
         playerStats = GetComponent<PlayerStats>();
-        skill = SkillManager.instance;
 
         stateMachine.Initialize(idleState);
 
@@ -116,13 +114,16 @@ public class Player : Entity
         CheckForDashInput();
         CheckEnemyContact();
 
+        if (dashCooldownTimer > 0)
+        {
+            dashCooldownTimer -= Time.deltaTime;
+        }
+
         if (Input.GetKeyDown(KeyCode.X))
         {
             TryGachaWeapon();
         }
 
-        if (Input.GetKeyDown(KeyCode.F) && skill.crystal.crystalUnlocked)
-            skill.crystal.CanUseSkill();
 
         bool isGrounded = IsGroundedDetected();
 
@@ -143,6 +144,14 @@ public class Player : Entity
 
     }
 
+    public Vector2 AimDirection()
+    {
+        Vector2 playerPosition = transform.position;
+        Vector2 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 direction = mousePosition - playerPosition;
+        return direction;
+    }
+
     private void CheckEnemyContact()
     {
         if (playerStats.isInvincible || playerStats.isDead)
@@ -159,6 +168,8 @@ public class Player : Entity
             // 随便取一个敌人即可
             Transform attacker = hits[0].transform;
             playerStats.TakeHeartDamage(attacker);
+            AudioManager.instance.PlaySFX(23);
+          
         }
     }
 
@@ -174,7 +185,6 @@ public class Player : Entity
             cd.bounds.min.y + 0.05f
         );
 
-        // ��խ������
         Vector2 boxSize = new Vector2(
             cd.bounds.size.x * 0.35f,
             0.08f
@@ -185,7 +195,7 @@ public class Player : Entity
             boxSize,
             0f,
             Vector2.down,
-            0.08f, // ԭ���� 0.15
+            0.08f,
             whatIsGround
         );
 
@@ -244,8 +254,20 @@ public class Player : Entity
 
     public void CatchTheSword()
     {
-        stateMachine.ChangeState(catchSword);
+        if (sword == null) return;
+
+        // 在销毁前获取剑的位置
+        Vector3 swordPosition = sword.transform.position;
+
+        // 将位置传递给状态
+        catchSword.SetSwordPosition(swordPosition);
+
+        // 销毁剑
         Destroy(sword);
+        sword = null; // 清空引用
+
+        // 切换到接剑状态
+        stateMachine.ChangeState(catchSword);
     }
 
 
@@ -264,17 +286,23 @@ public class Player : Entity
     {
         if(IsWallDetected())
             return;
-
-        if(skill.dash.dashUnlocked == false)
+        // 检查冲刺冷却时间
+        if (dashCooldownTimer > 0)
+        {
+            // 冲刺还在冷却中，不能冲刺
             return;
-        
-        if (Input.GetKeyDown(KeyCode.LeftShift)&& skill.dash.CanUseSkill())
+        }
+
+        if (Input.GetKeyDown(KeyCode.LeftShift))
         {
             
             dashDir =Input.GetAxisRaw("Horizontal");
         
             if (dashDir != 0)
+            {
+                dashCooldownTimer = dashCooldown; // 设置冷却时间
                 stateMachine.ChangeState(dashState);
+            }
         }
 
     }

@@ -264,6 +264,7 @@ GameObject:
   - component: {fileID: 2776175062278849149}
   - component: {fileID: 8017124889615869744}
   - component: {fileID: 6686975703276693303}
+  - component: {fileID: 6833712817425134266}
   m_Layer: 7
   m_Name: Enemy_Skeleton
   m_TagString: Enemy
@@ -404,7 +405,7 @@ MonoBehaviour:
   isInvincible: 0
   currentHealth: 0
   maxHealth:
-    baseValue: 250
+    baseValue: 100
     modifiers: 
 --- !u!70 &8017124889615869744
 CapsuleCollider2D:
@@ -462,7 +463,20 @@ MonoBehaviour:
   minSpeedY: 3
   maxSpeedY: 6
   energyOrbPrefab: {fileID: 4652310679368199966, guid: c407a751ccc687244b2a9a63207b1e6d, type: 3}
-  isBoss: 0
+  isBoss: 1
+--- !u!114 &6833712817425134266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6582674156099858363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 932aa1e3a981791458a1b3ed5d02a452, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossIdentifier
+  bossId: 1
 --- !u!1 &6917458444208505355
 GameObject:
   m_ObjectHideFlags: 0

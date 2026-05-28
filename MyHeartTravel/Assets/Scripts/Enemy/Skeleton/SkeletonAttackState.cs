@@ -14,7 +14,7 @@ public class SkeletonAttackState : EnemyState
     public override void Enter()
     {
         base.Enter();
-        AudioManager.instance.PlaySFX(4);
+        AudioManager.instance.PlaySFX(2);
     }
 
     public override void Exit()

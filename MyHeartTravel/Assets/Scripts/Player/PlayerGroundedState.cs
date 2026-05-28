@@ -68,21 +68,28 @@ public class PlayerGroundedState : PlayerState
         }
 
 
-        if (Input.GetKeyDown(KeyCode.R) && player.skill.blackhole.blackholeUnlocked)
-        {
-            if(player.skill.blackhole.cooldownTimer >0)
-            {
-                player.fx.CreatePopUpText("Cooldown");
-                return;
-            }
 
-            stateMachine.ChangeState(player.blackHole);
+        // 修改这里：使用 PlayerStats 的方法检查是否装备了剑类武器
+        if (Input.GetKeyDown(KeyCode.Mouse1))
+        {
+            if (!HasNoSword())
+            {
+                // 剑还在手里，返回剑
+                player.sword.GetComponent<Sword>().ReturnSword();
+            }
+            else if (!player.playerStats.HasSwordWeaponEquipped())
+            {
+                // 没有装备剑类武器
+                player.fx.CreatePopUpText("need sword");
+            }
+            else
+            {
+                // 可以进入瞄准状态
+                stateMachine.ChangeState(player.aimSword);
+            }
         }
 
-        if(Input.GetKeyDown(KeyCode.Mouse1) && HasNoSword() && player.skill.sword.swordUnlocked)
-            stateMachine.ChangeState(player.aimSword);
-
-        if (Input.GetKeyDown(KeyCode.Q) && player.skill.parry.parryUnlocked)
+        if (Input.GetKeyDown(KeyCode.Q))
             stateMachine.ChangeState(player.counterAttack);
 
         if(Input.GetKeyDown(KeyCode.Mouse0))
@@ -96,7 +103,7 @@ public class PlayerGroundedState : PlayerState
         {
             return true;
         }
-        player.sword.GetComponent<Sword_Skill_Controller>().ReturnSword();
+        player.sword.GetComponent<Sword>().ReturnSword();
         return false;
     }
 }

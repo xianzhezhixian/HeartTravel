@@ -7,10 +7,14 @@ public class Door : MonoBehaviour
     [SerializeField] private Sprite doorClosedSprite;   // 门关闭时的精灵
     [SerializeField] private bool startOpen = false;    // 初始状态
     [SerializeField] private bool blocksMovement = true; // 是否阻挡移动
+    [SerializeField] private bool isBossDoor = false;   // 是否是BOSS房间的门
 
     private SpriteRenderer spriteRenderer;
     private Collider2D doorCollider;
     private bool isOpen = false;
+
+    public System.Action onDoorOpened;  // 门打开时的事件
+    public System.Action onDoorClosed;  // 门关闭时的事件
 
     private void Awake()
     {
@@ -27,6 +31,7 @@ public class Door : MonoBehaviour
 
         isOpen = true;
         UpdateDoorVisual();
+        onDoorOpened?.Invoke();
 
         Debug.Log("门已打开");
     }
@@ -38,6 +43,7 @@ public class Door : MonoBehaviour
 
         isOpen = false;
         UpdateDoorVisual();
+        onDoorClosed?.Invoke();
 
         Debug.Log("门已关闭");
     }
@@ -69,4 +75,10 @@ public class Door : MonoBehaviour
 
     // 公共方法：获取当前状态
     public bool IsOpen() => isOpen;
+
+    // 公共方法：设置是否为BOSS门
+    public void SetAsBossDoor(bool isBoss) => isBossDoor = isBoss;
+
+    // 公共方法：检查是否为BOSS门
+    public bool IsBossDoor() => isBossDoor;
 }

@@ -10,15 +10,13 @@ public class UI_WeaponPool : MonoBehaviour
     [SerializeField] private GameObject weaponIconPrefab;
     [SerializeField] private Transform weaponGrid;
 
-    //[Header("显示设置")]
-    //[SerializeField] private bool showOnlyUnlocked = true;
-
     private List<GameObject> weaponIcons = new List<GameObject>();
 
     private void Start()
     {
-        // 订阅武器解锁事件
-        WeaponGachaManger.instance.onWeaponUnlocked += UpdateWeaponUI;
+        // 订阅武器解锁事件 - 现在接收武器参数
+        if (WeaponGachaManger.instance != null)
+            WeaponGachaManger.instance.onWeaponUnlocked += UpdateWeaponUI;
 
         // 初始化 UI
         UpdateWeaponUI();
@@ -30,12 +28,16 @@ public class UI_WeaponPool : MonoBehaviour
             WeaponGachaManger.instance.onWeaponUnlocked -= UpdateWeaponUI;
     }
 
+
     public void UpdateWeaponUI()
     {
         // 清空现有图标
         ClearWeaponIcons();
 
         // 获取已解锁的武器
+        if (WeaponGachaManger.instance == null)
+            return;
+
         List<ItemData_Weapon> unlockedWeapons = WeaponGachaManger.instance.unlockedWeapons;
 
         // 创建武器图标
@@ -50,20 +52,17 @@ public class UI_WeaponPool : MonoBehaviour
         GameObject iconObj = Instantiate(weaponIconPrefab, weaponGrid);
         weaponIcons.Add(iconObj);
 
-        // 设置图标
-        Image iconImage = iconObj.GetComponent<Image>();
-        if (iconImage != null && weapon.itemIcon != null)
-        {
-            iconImage.sprite = weapon.itemIcon;
-            iconImage.color = Color.white;
-        }
+        // 获取或添加WeaponSlot组件
+        WeaponSlot weaponSlot = iconObj.GetComponent<WeaponSlot>();
+        if (weaponSlot == null)
+            weaponSlot = iconObj.AddComponent<WeaponSlot>();
 
-        // 设置武器名称（可选）
-        TextMeshProUGUI nameText = iconObj.GetComponentInChildren<TextMeshProUGUI>();
-        if (nameText != null)
-        {
-            nameText.text = weapon.itemName;
-        }
+        // 设置WeaponSlot的引用
+        weaponSlot.weaponImage = iconObj.GetComponent<Image>();
+        weaponSlot.weapon = weapon;
+
+        // 更新武器槽
+        weaponSlot.UpdateWeaponSlot(weapon);
     }
 
     private void ClearWeaponIcons()

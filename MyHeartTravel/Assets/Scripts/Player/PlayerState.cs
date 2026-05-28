@@ -16,7 +16,6 @@ public class PlayerState
     protected float stateTimer;
     protected bool triggerCalled;
 
-    //�»��ߣ�_��ͨ�����ڱ�ʾ������������������Щ���������������Ա����������
     public PlayerState(Player _player, PlayerStateMachine _stateMachine, string _animBoolName)
     {
         this.player = _player;
@@ -26,7 +25,6 @@ public class PlayerState
 
     public virtual void Enter()
     {
-        //Debug.Log("����״̬" + animBoolName);
         player.anim.SetBool(animBoolName, true);
         rb = player.rb;
         triggerCalled = false;
@@ -34,7 +32,6 @@ public class PlayerState
 
     public virtual void Update()
     {
-        //Debug.Log("�ڴ�״̬�¸���" + animBoolName);
         stateTimer -= Time.deltaTime;
 
         xInput = Input.GetAxisRaw("Horizontal");
@@ -44,7 +41,6 @@ public class PlayerState
 
     public virtual void Exit()
     {
-        //Debug.Log("�˳�״̬" + animBoolName);
         player.anim.SetBool(animBoolName, false);
     }
 

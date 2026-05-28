@@ -141,9 +141,6 @@ public class Enemy : Entity
             directionToPlayer.magnitude,
             whatIsGround
         );
-        // 可视化调试
-        Debug.DrawLine(wallCheck.position, playerCollider.transform.position,
-                       wallHit.collider == null ? Color.green : Color.red, 0.1f);
 
         return wallHit.collider == null;  // 没有墙阻挡才返回 true
     }
@@ -153,7 +150,7 @@ public class Enemy : Entity
     {
         base.OnDrawGizmos();
 
-        Gizmos.color = Color.yellow;
+        Gizmos.color = Color.cyan;
         Gizmos.DrawLine(transform.position, new Vector3(transform.position.x + attackDistance * facingDir, transform.position.y));
     }
 }

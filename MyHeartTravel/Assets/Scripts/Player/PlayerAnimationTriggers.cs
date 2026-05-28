@@ -11,29 +11,11 @@ public class PlayerAnimationTriggers : MonoBehaviour
         player.AnimationTrigger();
     }
 
-    private void AttackTrigger()
-    {
-        AudioManager.instance.PlaySFX(3);
-
-        Collider2D[] colliders = Physics2D.OverlapCircleAll(player.attackCheck.position, player.attackCheckRadius);
-
-        foreach(var hit in colliders)
-        {
-            if (hit.GetComponent<Enemy>() != null)
-            {
-                EnemyStats _target = hit.GetComponent<EnemyStats>();
-
-                if(_target != null)
-                    player.stats.DoDamage(_target, transform);
-
-            }
-            
-        }
-    }
 
     // 攻击检测（在动画事件中调用）
     public void CheckAttackCollision()
     {
+        AudioManager.instance.PlaySFX(3);
         Collider2D[] colliders = Physics2D.OverlapCircleAll(player.attackCheck.position, player.attackCheckRadius);
 
         foreach (var hit in colliders)
@@ -56,14 +38,14 @@ public class PlayerAnimationTriggers : MonoBehaviour
                 if (targetStats != null)
                 {
                     player.stats.DoDamage(targetStats, transform);
+                    AudioManager.instance.PlaySFX(21);
+                    // 触发被动武器效果
+                    player.playerStats.TriggerPassiveWeaponEffects(hit.transform);
                 }
             }
         }
     }
 
 
-    private void ThrowSword()
-    {
-        SkillManager.instance.sword.CreateSword();
-    }
+
 }

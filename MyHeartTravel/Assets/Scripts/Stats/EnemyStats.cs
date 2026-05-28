@@ -71,6 +71,9 @@ public class EnemyStats : CharacterStats
         {
             WeaponGachaManger.instance?.UnlockWeaponByBoss(boss.bossId);
         }
+
+        // 触发血量变化事件（通知BOSS死亡）
+        onEnemyHealthChanged?.Invoke(0, GetMaxHealthValue());
         Destroy(gameObject, 5f);
     }
 

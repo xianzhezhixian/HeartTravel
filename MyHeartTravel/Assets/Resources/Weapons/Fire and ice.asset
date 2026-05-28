@@ -1,5 +1,5 @@
 %YAML 1.1
-%TAG !u! tag:yousandi.cn,2023:
+%TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16,12 +16,8 @@ MonoBehaviour:
   itemName: Fire and ice
   itemIcon: {fileID: -1943397117, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
   itemId: 36b6dffe12ef06b4cb87bdbd419c3449
+  introduceDescription: 
   itemCooldown: 0
   itemEffects:
   - {fileID: 11400000, guid: f8023c3da5072c14eb3a38ebc6472e83, type: 2}
   damage: 10
-  critChance: 10
-  critPower: 100
-  fireDamage: 12
-  iceDamage: 12
-  lightningDamage: 0

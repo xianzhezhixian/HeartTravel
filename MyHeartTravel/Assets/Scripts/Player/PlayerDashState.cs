@@ -12,7 +12,7 @@ public class PlayerDashState : PlayerState
     {
         base.Enter();
 
-        player.skill.dash.CloneOnDash();
+        //player.skill.dash.CloneOnDash();
         stateTimer = player.dashDuration;
 
         player.stats.MakeInvincible(true);
@@ -22,7 +22,7 @@ public class PlayerDashState : PlayerState
     public override void Exit()
     {
         base.Exit();
-        player.skill.dash.CloneOnArrival();
+        //player.skill.dash.CloneOnArrival();
         player.SetVelocity(0, rb.linearVelocity.y);
         player.stats.MakeInvincible(false);
     }

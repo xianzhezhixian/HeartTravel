@@ -12,29 +12,46 @@ public class UI_MainMenu : MonoBehaviour
 
     private void Start()
     {
-        if(SaveManager.instance.HasSaveData() == false)
-            continueButton.SetActive(false);
+        StartCoroutine(CheckSaveDelayed());
+    }
+
+    IEnumerator CheckSaveDelayed()
+    {
+        yield return null; // 等一帧，让 SaveManager 先初始化
+        continueButton.SetActive(SaveManager.instance.HasSaveData());
     }
     public void ContinueGame()
     {
-        StartCoroutine(LoadSceneWithFadeEffect(1.5f));
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySFX(7);
+        StartCoroutine(LoadSceneWithFadeEffect(1.5f, shouldLoadGame: true));
     }
 
     public void NewGame()
     {
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySFX(7);
         SaveManager.instance.DeleteSaveData();
-        StartCoroutine(LoadSceneWithFadeEffect(1.5f));
+        SaveManager.instance.NewGame();
+        StartCoroutine(LoadSceneWithFadeEffect(1.5f, shouldLoadGame: true));
     }
     public void ExitGame()
     {
-        Debug.Log("Exit game");
+        if (AudioManager.instance != null)
+            AudioManager.instance.PlaySFX(7);
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
-    IEnumerator LoadSceneWithFadeEffect(float _delay)
+    IEnumerator LoadSceneWithFadeEffect(float _delay, bool shouldLoadGame)
     {
         fadeScreen.FadeOut();
-
         yield return new WaitForSeconds(_delay);
 
-        SceneManager.LoadScene(sceneName);
+        // 使用异步加载
+        AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);
+        yield return op;
     }
 }

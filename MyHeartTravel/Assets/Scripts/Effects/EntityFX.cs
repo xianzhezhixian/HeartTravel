@@ -2,6 +2,7 @@ using System.Collections;
 using Unity.Cinemachine;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class EntityFX : MonoBehaviour
 {
@@ -16,6 +17,11 @@ public class EntityFX : MonoBehaviour
     [SerializeField] private float shakeMultiplier;
     public Vector3 shakeSwordImpact;
     public Vector3 shakeHighDamage;
+
+ 
+
+
+
 
     [Header("²ÐÏñÌØÐ§")]
     [SerializeField] private GameObject afterImagePrefab;
@@ -42,11 +48,16 @@ public class EntityFX : MonoBehaviour
         player = PlayerManager.instance.player;
         screenShake = GetComponent<CinemachineImpulseSource>();
         originalMat = sr.material;
+
+
     }
     private void Update()
     {
         afterImageCooldownTimer-= Time.deltaTime;
+
+   
     }
+
 
     public void CreatePopUpText(string text, Color? color = null)
     {

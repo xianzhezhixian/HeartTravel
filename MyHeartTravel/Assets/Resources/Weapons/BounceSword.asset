@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c2c27bc0d03b3f4f89a50ec06ffdd93, type: 3}
+  m_Name: BounceSword
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData_Weapon
+  itemType: 0
+  itemName: BounceSword
+  itemIcon: {fileID: -1943397117, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
+  itemId: a84cc99063f5b1440a48f02a7ae7a0f8
+  introduceDescription: "\u5F39\u8DF3\u5251\uFF0C\u53EF\u4EE5\u5728\u591A\u4E2A\u654C\u4EBA\u4E4B\u95F4\u6765\u56DE\u5F39\uFF0C\u53F3\u952E\u6295\u63B7"
+  itemCooldown: 0
+  itemEffects:
+  - {fileID: 11400000, guid: efa4b948232227b4099c97f123c1e80d, type: 2}
+  damage: 10

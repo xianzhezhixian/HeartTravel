@@ -3,41 +3,50 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-
-//IPointerDownHandler 用于处理用户在 UI 元素上按下鼠标或触摸的事件
-//这个接口包含一个OnPointerDown方法，当用户在 UI 元素上按下鼠标按钮或开始触摸时，这个方法会被调用
 public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler
 {
-    [SerializeField] protected Image itemImage;
-    [SerializeField] protected TextMeshProUGUI itemText;
+    [SerializeField] private Image itemImage;
+    [SerializeField] private TextMeshProUGUI itemText;
 
     protected UI ui;
-    public InventoryItem item;
+    public InventoryItem item { get; private set; }
 
-
-    // Start is called before the first frame update
+    private static readonly Color SlotVisible = new Color(1, 1, 1, 1);
+    private static readonly Color SlotHidden = new Color(1, 1, 1, 0);
 
     protected virtual void Start()
     {
         ui = GetComponentInParent<UI>();
+        if (itemImage != null)
+            itemImage.preserveAspect = true;
     }
 
-    public void UpdateSlot(InventoryItem _newItem)
+    public void UpdateSlot(InventoryItem newItem)
     {
-        item = _newItem;
-        itemImage.color = Color.white;
-        if (item != null)
-        {
-            itemImage.sprite = item.data.itemIcon;
+        item = newItem;
 
-            if (item.stackSize > 1)
-            {
-                itemText.text = item.stackSize.ToString();
-            }
-            else
-            {
-                itemText.text = "";
-            }
+        if (itemImage == null)
+        {
+            Debug.LogError($"{gameObject.name}: itemImage 未赋值！");
+            return;
+        }
+
+        bool isEmpty = newItem == null || newItem.data == null;
+
+        if (isEmpty)
+        {
+            itemImage.sprite = null;
+            itemImage.color = SlotHidden;
+            if (itemText != null) itemText.text = "";
+        }
+        else
+        {
+            itemImage.sprite = newItem.data.itemIcon;
+            itemImage.color = SlotVisible;
+            itemImage.preserveAspect = true;
+
+            if (itemText != null)
+                itemText.text = newItem.stackSize > 1 ? newItem.stackSize.ToString() : "";
         }
     }
 
@@ -45,17 +54,18 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler
     {
         item = null;
 
-        itemImage.sprite = null;
-        itemImage.color = Color.clear;
-        itemText.text = "";
-
+        if (itemImage != null)
+        {
+            itemImage.sprite = null;
+            itemImage.color = SlotHidden;
+        }
+        if (itemText != null)
+            itemText.text = "";
     }
+
     public virtual void OnPointerDown(PointerEventData eventData)
     {
-        if (item == null)
-            return;
+        if (item == null || ui == null) return;
         ui.itemTip.SetItemTip(item.data);
     }
-
-  
 }

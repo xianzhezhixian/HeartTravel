@@ -11,7 +11,6 @@ public class PlayerHealingWithEnergy : MonoBehaviour
     [SerializeField] private ParticleSystem chargeEffect;
 
     private float holdTimer = 0f;
-    private bool isHolding = false;
     private PlayerStats playerStats;
     private EnergyManager energyManager;
     private bool isCharging = false;

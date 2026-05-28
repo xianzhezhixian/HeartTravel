@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class DialogueManager : MonoBehaviour
 {
     public static DialogueManager instance;
-
+    [SerializeField] private UI ui;
     [Header("¶Ô»°UI")]
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private TextMeshProUGUI nameText;
@@ -43,7 +43,7 @@ public class DialogueManager : MonoBehaviour
     public void ShowDialogue(NPCData data)
     {
         GameManager.instance.SetPlayerControl(false);
-
+        ui.UnlockCursor();
         currentNPC = data;
         currentNodeIndex = data.startNodeIndex;
 
@@ -134,6 +134,7 @@ public class DialogueManager : MonoBehaviour
 
     private void CloseDialogue()
     {
+        ui.LockCursor();
         ClearOptions();
         dialoguePanel.SetActive(false);
         currentNPC = null;

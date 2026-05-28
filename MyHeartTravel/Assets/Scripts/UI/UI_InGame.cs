@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,14 +6,7 @@ using UnityEngine.UI;
 public class UI_InGame : MonoBehaviour
 {
     [SerializeField] private PlayerStats playerStats;
-    [SerializeField] private Slider slider;
-
-    [SerializeField] private Image dashImage;
-    [SerializeField] private Image parryImage;
-    [SerializeField] private Image crystalImage;
-    [SerializeField] private Image swordImage;
-    [SerializeField] private Image blackholeImage;
-    [SerializeField] private Image flaskImage;
+    public static UI_InGame instance;
 
     [Header("抽取提示")]
     [SerializeField] private GameObject gachaPrompt; // 抽取提示 Image
@@ -23,7 +17,6 @@ public class UI_InGame : MonoBehaviour
     [SerializeField] private TextMeshProUGUI currentWeaponName; // 当前武器名称
     [SerializeField] private TextMeshProUGUI currentWeaponTimer; //武器剩余时间
 
-    private SkillManager skills;
     private bool wasGachaAvailable = false; // 记录上一帧的状态，避免频繁触发
 
 
@@ -32,16 +25,36 @@ public class UI_InGame : MonoBehaviour
     [SerializeField] private float soulsAmount;
     [SerializeField] private float increaseRate;
 
+    [Header("武器解锁提示")]
+    [SerializeField] private GameObject weaponUnlockPrompt; // 武器解锁提示弹窗
+    [SerializeField] private TextMeshProUGUI weaponUnlockText; // 显示解锁武器名称
+    [SerializeField] private float unlockPromptDuration = 3f; // 提示显示时间
+    private Coroutine unlockPromptCoroutine;
+
+
+    private void Awake()
+    {
+        instance = this; // 设置静态实例
+    }
     void Start()
     {
 
-       skills = SkillManager.instance;
+        // 初始化武器解锁提示
+        if (weaponUnlockPrompt != null)
+            weaponUnlockPrompt.SetActive(false);
+
         // 初始化隐藏提示
         if (gachaPrompt != null)
             gachaPrompt.SetActive(false);
 
         // 初始化武器显示
         UpdateWeaponUI();
+
+
+
+        // 订阅武器解锁事件
+        if (WeaponGachaManger.instance != null)
+            WeaponGachaManger.instance.onWeaponUnlocked += UpdateWeaponUI;
     }
 
     // Update is called once per frame
@@ -53,30 +66,39 @@ public class UI_InGame : MonoBehaviour
 
         UpdateGachaPrompt();// 更新抽取提示
 
-        if (Input.GetKeyDown(KeyCode.LeftShift) && skills.dash.dashUnlocked)
-            SetCooldownOf(dashImage);
-
-        if (Input.GetKeyDown(KeyCode.Q) && skills.parry.parryUnlocked)
-            SetCooldownOf(parryImage);
-
-        if (Input.GetKeyDown(KeyCode.F) && skills.crystal.crystalUnlocked)
-            SetCooldownOf(crystalImage);
-
-        if (Input.GetKeyDown(KeyCode.Mouse1) && skills.sword.swordUnlocked)
-            SetCooldownOf(swordImage);
-
-        if (Input.GetKeyDown(KeyCode.R) && skills.blackhole.blackholeUnlocked)
-            SetCooldownOf(blackholeImage);
-
-        //if (Input.GetKeyDown(KeyCode.Alpha1) && Inventory.instance.GetEquipment(EquipmentType.Flask) != null)
-        //    SetCooldownOf(flaskImage);
-
-        CheckCooldownOf(dashImage, skills.dash.cooldown);
-        CheckCooldownOf(parryImage, skills.parry.cooldown);
-        CheckCooldownOf(crystalImage, skills.crystal.cooldown);
-        CheckCooldownOf(swordImage, skills.sword.cooldown);
-        CheckCooldownOf(blackholeImage, skills.blackhole.cooldown);
     }
+
+    private void OnDestroy()
+    {
+        // 取消订阅事件
+        if (WeaponGachaManger.instance != null)
+            WeaponGachaManger.instance.onWeaponUnlocked -= UpdateWeaponUI;
+    }
+
+    // 显示武器解锁提示
+    public void ShowWeaponUnlockPrompt(ItemData_Weapon unlockedWeapon)
+    {
+        if (weaponUnlockPrompt != null && weaponUnlockText != null && unlockedWeapon != null)
+        {
+            weaponUnlockText.text = unlockedWeapon.itemName;
+            weaponUnlockPrompt.SetActive(true);
+            AudioManager.instance.PlaySFX(31);
+            // 停止之前的协程
+            if (unlockPromptCoroutine != null)
+                StopCoroutine(unlockPromptCoroutine);
+
+            // 自动隐藏
+            unlockPromptCoroutine = StartCoroutine(HideUnlockPrompt());
+        }
+    }
+
+    private IEnumerator HideUnlockPrompt()
+    {
+        yield return new WaitForSeconds(unlockPromptDuration);
+        if (weaponUnlockPrompt != null)
+            weaponUnlockPrompt.SetActive(false);
+    }
+
 
     // 更新武器显示
     private void UpdateWeaponUI()

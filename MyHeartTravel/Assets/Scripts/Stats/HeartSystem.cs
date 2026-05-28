@@ -10,10 +10,10 @@ public class HeartSystem
     // ¿Û1¿ÅĞÄ
     public bool LoseHeart()
     {
-        if (currentHearts > 1)
+        if (currentHearts > 0)
         {
             currentHearts--;
-            return true;
+            return currentHearts > 0; ;
         }
         return false; // ÒÑËÀÍö
     }
